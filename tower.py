@@ -1,12 +1,13 @@
 from ursina import *
+from game_platform import Platform
 import math
 import random
+
 
 class Tower(Entity):
     def __init__(self):
         super().__init__()
 
-        # Center pillar
         Entity(
             parent=self,
             model="cube",
@@ -40,16 +41,26 @@ class Tower(Entity):
                 x = math.cos(angle) * radius
                 z = math.sin(angle) * radius
 
-                block = Entity(
+                block = Platform(
                     parent=ring,
-                    model="cube",
-                    color=color.orange,
-                    position=(x, 0, z),
-                    scale=(0.8, 0.3, 1.2),
-                    collider="box"
+                    position=(x, 0, z)
                 )
 
                 block.rotation_y = -i * 30
 
-                # Save every platform block
+                # 20% chance to be a danger block (but not on the first level)
+                if level > 0 and random.random() < 0.2:
+                    block.set_danger()
+
                 self.platforms.append(block)
+
+        # Add a win platform at the bottom
+        win_platform = Entity(
+            parent=self,
+            model="cube",
+            color=color.green,
+            scale=(radius * 2 + 1, 0.5, radius * 2 + 1),
+            position=(0, -15 * level_gap, 0),
+            collider="box"
+        )
+        win_platform.is_win = True
